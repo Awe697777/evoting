@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package voting.ballot.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service BallotService {
+  rpc SubmitBallot(SubmitBallotRequest) returns (SubmitBallotResponse);
+  rpc VerifyBallot(VerifyBallotRequest) returns (VerifyBallotResponse);
+  rpc GetElectionStatistics(StatisticsRequest) returns (StatisticsResponse);
+}
+
+message SubmitBallotRequest {
+  string election_id = 1;
+
+  // Semaphore proof of membership in the eligibility Merkle tree.
+  // Contains encoded: merkle_root, nullifier_hash, signal, groth16 proof.
+  bytes semaphore_proof = 2;
+
+  // ElGamal ciphertext of (candidate_id || randomness), never plaintext.
+  bytes encrypted_ballot = 3;
+
+  // Client-generated UUID; server dedupes for 24h.
+  string idempotency_key = 4;
+
+  // Signed by the voter's wallet key; proves request origin without revealing identity.
+  bytes requester_signature = 5;
+}
+
+message SubmitBallotResponse {
+  string transaction_hash = 1;
+  string nullifier_hash = 2;
+  string status = 3; // pending | confirmed | rejected
+  google.protobuf.Timestamp accepted_at = 4;
+}
+
+message VerifyBallotRequest {
+  string transaction_hash = 1;
+}
+
+message VerifyBallotResponse {
+  bool valid = 1;
+  string verification_status = 2; // verified | nullifier_replayed | bad_proof
+  google.protobuf.Timestamp verified_at = 3;
+}
+
+message StatisticsRequest {
+  string election_id = 1;
+}
+
+message StatisticsResponse {
+  uint64 total_ballots = 1;
+  uint64 unique_nullifiers = 2;
+  string election_status = 3; // open | closed | finalized
+  google.protobuf.Timestamp last_commit_at = 4;
+}

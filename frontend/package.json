@@ -1,0 +1,45 @@
+{
+  "name": "voting-chain-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0",
+    "@semaphore-protocol/group": "^4.0.0",
+    "@semaphore-protocol/identity": "^4.0.0",
+    "@semaphore-protocol/proof": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0",
+    "size-limit": "^11.1.0",
+    "@size-limit/file": "^11.1.0"
+  },
+  "size-limit": [
+    {
+      "name": "vote-route-initial",
+      "path": [
+        "dist/assets/index-*.js"
+      ],
+      "limit": "120 kB"
+    },
+    {
+      "name": "dashboard-lazy",
+      "path": [
+        "dist/assets/*.js"
+      ],
+      "limit": "400 kB"
+    }
+  ]
+}

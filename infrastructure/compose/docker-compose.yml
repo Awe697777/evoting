@@ -1,0 +1,30 @@
+# Local dev compose (not Vercel).
+# Starts data stores and placeholder service containers for hybrid development.
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: voting
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  # identity:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/identity.Dockerfile }
+  #   ports: ["50051:50051"]
+  # ballot:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/ballot.Dockerfile }
+  #   ports: ["50052:50052"]
+  # chain:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/chain.Dockerfile }
+  #   ports: ["50053:50053"]
+  # audit:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/audit.Dockerfile }
+  #   ports: ["50054:50054"]
