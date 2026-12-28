@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package voting.identity.v1;
+
+service IdentityService {
+  rpc IssueSession(IssueSessionRequest) returns (IssueSessionResponse);
+  rpc CheckEligibility(CheckEligibilityRequest) returns (CheckEligibilityResponse);
+  rpc IssueCredential(IssueCredentialRequest) returns (IssueCredentialResponse);
+}
+
+message IssueSessionRequest {
+  string voter_address = 1;
+  string signature = 2;
+  string nonce = 3;
+}
+
+message IssueSessionResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+message CheckEligibilityRequest {
+  string election_id = 1;
+  bytes eligibility_proof = 2; // Merkle membership proof (public inputs only)
+}
+
+message CheckEligibilityResponse {
+  bool eligible = 1;
+  string reason = 2;
+}
+
+message IssueCredentialRequest {
+  string election_id = 1;
+  bytes eligibility_proof = 2;
+  bytes blinded_token = 3;
+}
+
+message IssueCredentialResponse {
+  bytes signed_credential = 1;
+  string status = 2;
+}

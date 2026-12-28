@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package voting.audit.v1;
+
+service AuditService {
+  rpc VerifyChain(VerifyChainRequest) returns (VerifyChainResponse);
+  rpc GetAuditStatus(GetAuditStatusRequest) returns (GetAuditStatusResponse);
+  rpc ComputeTally(ComputeTallyRequest) returns (ComputeTallyResponse);
+}
+
+message VerifyChainRequest {
+  string election_id = 1;
+}
+
+message VerifyChainResponse {
+  bool valid = 1;
+  uint64 checked_transactions = 2;
+  string status = 3;
+}
+
+message GetAuditStatusRequest {
+  string election_id = 1;
+}
+
+message GetAuditStatusResponse {
+  string election_id = 1;
+  string status = 2;
+  string last_verified_at = 3;
+}
+
+message ComputeTallyRequest {
+  string election_id = 1;
+}
+
+message ComputeTallyResponse {
+  string election_id = 1;
+  bytes result_hash = 2;
+  bytes tally_proof = 3;
+  string status = 4; // computed | rejected
+}

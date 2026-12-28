@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/voting
+      DATABASE_URL_UNPOOLED: postgresql+psycopg://postgres:postgres@localhost:5432/voting
+      JWT_SECRET: ci-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra dev --frozen
+      - run: uv run ruff check .
+      - run: uv run mypy app --ignore-missing-imports
+      - run: PYTHONPATH=. uv run pytest -q
+
+  proto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bufbuild/buf-setup-action@v1
+      - name: Lint protos
+        run: buf lint proto
+      # Enable once a baseline is pushed to main:
+      # - name: Breaking check
+      #   run: buf breaking proto --against '.git#branch=main,subdir=proto'
+
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: contracts/package-lock.json
+      - run: npm ci || npm install
+      - name: Install real Semaphore verifier (vkey-embedded)
+        run: npm run copy:verifier
+      - run: npx hardhat compile
+      - run: npx hardhat test --no-compile
+
+  migrate:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [python, proto, contracts]
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - name: Run migrations (direct DB only)
+        run: uv run alembic upgrade head

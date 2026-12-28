@@ -1,0 +1,5 @@
+"""Initial placeholder.
+
+Create real revisions with:
+  DATABASE_URL_UNPOOLED=... uv run alembic revision --autogenerate -m "init"
+"""

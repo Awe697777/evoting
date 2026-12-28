@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package voting.chain.v1;
+
+service ChainService {
+  rpc CommitBallot(CommitBallotRequest) returns (CommitBallotResponse);
+  rpc FinalizeElection(FinalizeElectionRequest) returns (FinalizeElectionResponse);
+  rpc GetElectionState(GetElectionStateRequest) returns (GetElectionStateResponse);
+}
+
+message CommitBallotRequest {
+  string election_id = 1;
+  bytes nullifier_hash = 2;
+  bytes commitment = 3;
+  bytes semaphore_proof = 4;
+}
+
+message CommitBallotResponse {
+  string tx_hash = 1;
+  string status = 2;
+}
+
+message FinalizeElectionRequest {
+  string election_id = 1;
+  bytes result_hash = 2;
+  bytes tally_proof = 3;
+}
+
+message FinalizeElectionResponse {
+  string tx_hash = 1;
+  string status = 2;
+}
+
+message GetElectionStateRequest {
+  string election_id = 1;
+}
+
+message GetElectionStateResponse {
+  string election_id = 1;
+  bool finalized = 2;
+  uint64 ballot_count = 3;
+  string result_hash = 4;
+}
